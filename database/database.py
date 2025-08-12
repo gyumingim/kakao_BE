@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, scoped_session, declarative_base
 
-DATABASE_URL = "postgresql://<USER>:<PASSWORD>@<HOST>/<DB>"
+DATABASE_URL = "postgresql+psycopg://<USER>:<PASSWORD>@<HOST>/<DB>"
 
 engine = create_engine(
     DATABASE_URL,
