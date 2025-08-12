@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Response
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 from database.database import engine, Base, get_db
@@ -24,13 +24,42 @@ app = FastAPI()
 # Base.metadata.drop_all(bind=engine)
 Base.metadata.create_all(bind=engine)
 
+# CORS 설정 강화
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "http://localhost:3000",
+        "http://localhost:5500", 
+        "http://127.0.0.1:5500",
+        "https://kakao-be.onrender.com",
+        "*"  # 모든 origin 허용
+    ],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=[
+        "Accept",
+        "Accept-Language", 
+        "Content-Language",
+        "Content-Type",
+        "Authorization",
+        "X-Requested-With"
+    ],
+    expose_headers=["*"]
 )
+
+# OPTIONS 요청 핸들링 (Preflight 요청)
+@app.options("/{full_path:path}")
+async def options_handler(full_path: str, response: Response):
+    response.headers["Access-Control-Allow-Origin"] = "*"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+    response.headers["Access-Control-Allow-Headers"] = "Accept, Accept-Language, Content-Language, Content-Type, Authorization, X-Requested-With"
+    response.headers["Access-Control-Max-Age"] = "86400"
+    return {}
+
+# 서버 상태 확인 엔드포인트
+@app.get("/")
+async def root():
+    return {"message": "카카오 채팅 백엔드 서버가 정상 작동 중입니다", "status": "OK"}
 
 @app.post('/register')
 def foo(
