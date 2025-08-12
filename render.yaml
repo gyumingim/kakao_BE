@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: kakao-chat-backend
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: bash start.sh
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.7
+      - key: PORT
+        value: 10000
+    healthCheckPath: /all_rooms
