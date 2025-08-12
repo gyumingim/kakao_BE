@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>카카오 채팅앱</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f5f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            height: 100vh;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 로그인 화면 */
+        .auth-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-form {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .auth-form h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #45a049;
+        }
+
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* 메인 채팅 화면 */
+        .chat-screen {
+            display: none;
+            height: 100vh;
+        }
+
+        .chat-header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h1 {
+            font-size: 18px;
+        }
+
+        .user-info {
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .chat-main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .room-sidebar {
+            width: 250px;
+            background-color: #f8f9fa;
+            border-right: 1px solid #dee2e6;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .room-header {
+            padding: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .create-room-btn {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .create-room-btn:hover {
+            background-color: #0056b3;
+        }
+
+        .room-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .room-item {
+            padding: 12px;
+            margin-bottom: 5px;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid #e0e0e0;
+            transition: all 0.2s;
+        }
+
+        .room-item:hover {
+            background-color: #f0f8ff;
+            border-color: #007bff;
+        }
+
+        .room-item.active {
+            background-color: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        .room-name {
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .room-type {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .room-item.active .room-type {
+            color: rgba(255,255,255,0.8);
+        }
+
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background-color: #ffffff;
+        }
+
+        .no-room-selected {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+            color: #666;
+            font-size: 16px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.own {
+            align-items: flex-end;
+        }
+
+        .message-header {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 3px;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .message.own .message-bubble {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .message:not(.own) .message-bubble {
+            background-color: #f1f3f4;
+            color: #333;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 3px;
+        }
+
+        .chat-input {
+            padding: 15px;
+            border-top: 1px solid #dee2e6;
+            background-color: white;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .message-input:focus {
+            border-color: #007bff;
+        }
+
+        .send-btn {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            background-color: #0056b3;
+        }
+
+        .send-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* 모달 스타일 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .modal h3 {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: -20px;
+        }
+
+        .close:hover {
+            color: black;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        .success-message {
+            color: #28a745;
+            font-size: 14px;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .room-sidebar {
+                width: 200px;
+            }
+            
+            .container {
+                margin: 0;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 로그인/회원가입 화면 -->
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-form">
+            <h2 id="authTitle">로그인</h2>
+            <form id="authForm">
+                <div class="form-group">
+                    <label for="name">이름</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">이메일</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">비밀번호</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" id="authSubmitBtn">로그인</button>
+                <button type="button" class="btn btn-secondary" id="toggleAuthBtn">회원가입으로 전환</button>
+            </form>
+            <div id="authMessage"></div>
+        </div>
+    </div>
+
+    <!-- 메인 채팅 화면 -->
+    <div id="chatScreen" class="container chat-screen">
+        <div class="chat-header">
+            <h1>카카오 채팅</h1>
+            <div class="user-info">
+                <span id="currentUserName"></span>
+                <button class="logout-btn" onclick="logout()">로그아웃</button>
+            </div>
+        </div>
+        
+        <div class="chat-main">
+            <div class="room-sidebar">
+                <div class="room-header">
+                    <button class="create-room-btn" onclick="showCreateRoomModal()">방 만들기</button>
+                </div>
+                <div class="room-list" id="roomList">
+                    <!-- 방 목록이 여기에 동적으로 추가됩니다 -->
+                </div>
+            </div>
+            
+            <div class="chat-area">
+                <div class="chat-content" id="chatContent">
+                    <div class="no-room-selected">
+                        방을 선택하거나 새로운 방을 만들어주세요
+                    </div>
+                </div>
+                
+                <div class="chat-input" id="chatInput" style="display: none;">
+                    <div class="input-group">
+                        <input type="text" class="message-input" id="messageInput" placeholder="메시지를 입력하세요..." maxlength="250">
+                        <button class="send-btn" id="sendBtn" onclick="sendMessage()">전송</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 방 만들기 모달 -->
+    <div id="createRoomModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCreateRoomModal()">&times;</span>
+            <h3>새 방 만들기</h3>
+            <form id="createRoomForm">
+                <div class="form-group">
+                    <label for="roomName">방 이름</label>
+                    <input type="text" id="roomName" name="roomName" required>
+                </div>
+                <div class="form-group">
+                    <label for="roomType">방 유형</label>
+                    <select id="roomType" name="roomType" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px;">
+                        <option value="public">공개방</option>
+                        <option value="private">비공개방</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">방 만들기</button>
+            </form>
+            <div id="createRoomMessage"></div>
+        </div>
+    </div>
+
+    <!-- 방 참여 모달 -->
+    <div id="joinRoomModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeJoinRoomModal()">&times;</span>
+            <h3>방 참여하기</h3>
+            <div id="availableRoomsList">
+                <!-- 참여 가능한 방 목록 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 전역 변수
+        const API_BASE_URL = 'http://localhost:8000';
+        let currentUser = null;
+        let currentRoom = null;
+        let isLoginMode = true;
+        let messagePolling = null;
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthStatus();
+            setupEventListeners();
+        });
+
+
+
+        // 이벤트 리스너 설정
+        function setupEventListeners() {
+            // 인증 폼
+            document.getElementById('authForm').addEventListener('submit', handleAuth);
+            document.getElementById('toggleAuthBtn').addEventListener('click', toggleAuthMode);
+            
+            // 방 만들기 폼
+            document.getElementById('createRoomForm').addEventListener('submit', createRoom);
+            
+            // 메시지 입력
+            document.getElementById('messageInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        }
+
+        // 로그인 상태 확인
+        function checkAuthStatus() {
+            const userData = localStorage.getItem('currentUser');
+            if (userData) {
+                currentUser = JSON.parse(userData);
+                showChatScreen();
+            } else {
+                showAuthScreen();
+            }
+        }
+
+        // 인증 모드 토글
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            const title = document.getElementById('authTitle');
+            const submitBtn = document.getElementById('authSubmitBtn');
+            const toggleBtn = document.getElementById('toggleAuthBtn');
+            
+            if (isLoginMode) {
+                title.textContent = '로그인';
+                submitBtn.textContent = '로그인';
+                toggleBtn.textContent = '회원가입으로 전환';
+            } else {
+                title.textContent = '회원가입';
+                submitBtn.textContent = '회원가입';
+                toggleBtn.textContent = '로그인으로 전환';
+            }
+            
+            // 메시지 초기화
+            document.getElementById('authMessage').innerHTML = '';
+        }
+
+        // 인증 처리 (로그인/회원가입)
+        async function handleAuth(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const userData = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                password: formData.get('password')
+            };
+
+            const endpoint = isLoginMode ? '/login' : '/register';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(userData)
+                });
+
+                const result = await response.json();
+                
+                // 디버깅을 위한 로그
+                console.log('Response status:', response.status);
+                console.log('Response data:', result);
+                
+                if (response.ok) {
+                    // success 필드가 있으면 확인하고, 없으면 응답이 성공적이라고 가정
+                    if (result.success !== undefined && !result.success) {
+                        throw new Error(result.message || result.detail || '인증에 실패했습니다.');
+                    }
+                    
+                    // 토큰 기반 응답 처리 (이전 백엔드 버전 호환)
+                    if (result.access_token) {
+                        // 임시로 토큰에서 사용자 정보 추출 (실제로는 백엔드에서 사용자 정보를 반환해야 함)
+                        showMessage('authMessage', '서버를 재시작한 후 다시 시도해주세요. 새로운 응답 형식이 적용되지 않았습니다.', 'error');
+                        return;
+                    }
+                    
+                    // 응답에서 필요한 필드 추출 (user_id가 있으면 사용하고, 없으면 id 사용)
+                    currentUser = {
+                        id: result.user_id || result.id,
+                        name: result.name,
+                        email: result.email
+                    };
+                    
+                    // 필수 필드 검증
+                    if (!currentUser.id || !currentUser.name) {
+                        throw new Error('서버 응답에 필요한 정보가 없습니다. 서버를 재시작해주세요.');
+                    }
+                    
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    showMessage('authMessage', result.message || '인증 성공', 'success');
+                    
+                    setTimeout(() => {
+                        showChatScreen();
+                    }, 1000);
+                } else {
+                    throw new Error(result.detail || result.message || '인증에 실패했습니다.');
+                }
+            } catch (error) {
+                console.error('Auth error:', error);
+                showMessage('authMessage', error.message, 'error');
+            }
+        }
+
+        // 로그아웃
+        function logout() {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            currentRoom = null;
+            if (messagePolling) {
+                clearInterval(messagePolling);
+                messagePolling = null;
+            }
+            showAuthScreen();
+        }
+
+        // 화면 전환
+        function showAuthScreen() {
+            document.getElementById('authScreen').style.display = 'flex';
+            document.getElementById('chatScreen').style.display = 'none';
+            
+            // 폴링 중지
+            if (messagePolling) {
+                clearInterval(messagePolling);
+                messagePolling = null;
+            }
+        }
+
+        function showChatScreen() {
+            document.getElementById('authScreen').style.display = 'none';
+            document.getElementById('chatScreen').style.display = 'block';
+            document.getElementById('currentUserName').textContent = currentUser.name;
+            
+            loadRooms();
+        }
+
+        // 방 목록 로드
+        async function loadRooms() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/all_rooms`);
+                const rooms = await response.json();
+                
+                console.log('방 목록 데이터:', rooms);
+                
+                const roomList = document.getElementById('roomList');
+                roomList.innerHTML = '';
+                
+                if (Array.isArray(rooms) && rooms.length > 0) {
+                    rooms.forEach(room => {
+                        console.log('방 데이터:', room);
+                        const roomElement = createRoomElement(room);
+                        roomList.appendChild(roomElement);
+                    });
+                } else {
+                    roomList.innerHTML = '<div style="text-align: center; color: #666; padding: 20px;">방이 없습니다.<br>새 방을 만들어보세요!</div>';
+                }
+            } catch (error) {
+                console.error('방 목록 로드 실패:', error);
+            }
+        }
+
+        // 방 요소 생성
+        function createRoomElement(room) {
+            const roomDiv = document.createElement('div');
+            roomDiv.className = 'room-item';
+            roomDiv.onclick = () => selectRoom(room);
+            
+            roomDiv.innerHTML = `
+                <div class="room-name">${room.name}</div>
+                <div class="room-type">${room.type === 'public' ? '공개방' : '비공개방'}</div>
+            `;
+            
+            return roomDiv;
+        }
+
+        // 방 선택
+        async function selectRoom(room) {
+            // 이전 선택 해제
+            document.querySelectorAll('.room-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // 현재 방 선택
+            event.currentTarget.classList.add('active');
+            currentRoom = room;
+            
+            // 채팅 입력창 표시
+            document.getElementById('chatInput').style.display = 'block';
+            
+            // 방 참여 시도
+            try {
+                await joinRoom(room.id);
+                loadMessages();
+                
+                // 폴링 시작 (실시간 메시지 수신)
+                startMessagePolling();
+            } catch (error) {
+                console.error('방 참여 실패:', error);
+                showMessage('chatContent', '방에 참여할 수 없습니다.', 'error');
+            }
+        }
+
+        // 방 참여
+        async function joinRoom(roomId) {
+            console.log('방 참여 시도:', {
+                user_id: currentUser.id,
+                room_id: roomId,
+                user_type: typeof currentUser.id,
+                room_type: typeof roomId
+            });
+            
+            const response = await fetch(`${API_BASE_URL}/rooms/join`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    user_id: currentUser.id,
+                    room_id: roomId
+                })
+            });
+
+            console.log('방 참여 응답:', response.status);
+            
+            if (!response.ok) {
+                const error = await response.json();
+                console.error('방 참여 에러:', error);
+                if (response.status === 400 && error.detail === "User already in the room") {
+                    // 이미 참여한 방인 경우 정상 처리
+                    return;
+                }
+                throw new Error(error.detail || '방 참여에 실패했습니다.');
+            }
+            
+            const result = await response.json();
+            console.log('방 참여 성공:', result);
+        }
+
+        // 방 만들기 모달
+        function showCreateRoomModal() {
+            document.getElementById('createRoomModal').style.display = 'block';
+        }
+
+        function closeCreateRoomModal() {
+            document.getElementById('createRoomModal').style.display = 'none';
+            document.getElementById('createRoomForm').reset();
+            document.getElementById('createRoomMessage').innerHTML = '';
+        }
+
+        // 방 만들기
+        async function createRoom(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const roomData = {
+                name: formData.get('roomName'),
+                type: formData.get('roomType'),
+                create_by: currentUser.id
+            };
+
+            console.log('방 생성 데이터:', roomData);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/create_room`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(roomData)
+                });
+
+                const result = await response.json();
+                console.log('방 생성 응답:', result);
+                
+                if (response.ok && result.success) {
+                    showMessage('createRoomMessage', result.message, 'success');
+                    setTimeout(() => {
+                        closeCreateRoomModal();
+                        loadRooms();
+                    }, 1000);
+                } else {
+                    throw new Error(result.detail || '방 생성에 실패했습니다.');
+                }
+            } catch (error) {
+                console.error('방 생성 실패:', error);
+                showMessage('createRoomMessage', error.message, 'error');
+            }
+        }
+
+        // 메시지 로드
+        async function loadMessages() {
+            if (!currentRoom) return;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/get_messages`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        room_id: currentRoom.id
+                    })
+                });
+
+                const messages = await response.json();
+                displayMessages(messages);
+            } catch (error) {
+                console.error('메시지 로드 실패:', error);
+            }
+        }
+
+        // 메시지 표시
+        function displayMessages(messages) {
+            const chatContent = document.getElementById('chatContent');
+            chatContent.innerHTML = '';
+            
+            if (Array.isArray(messages) && messages.length > 0) {
+                messages.forEach(message => {
+                    const messageElement = createMessageElement(message);
+                    messageElement.setAttribute('data-message-id', message.message_id);
+                    chatContent.appendChild(messageElement);
+                });
+                
+                // 스크롤을 맨 아래로
+                chatContent.scrollTop = chatContent.scrollHeight;
+            } else {
+                chatContent.innerHTML = '<div class="no-room-selected">아직 메시지가 없습니다. 첫 메시지를 보내보세요!</div>';
+            }
+        }
+
+        // 메시지 요소 생성
+        function createMessageElement(message) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${message.sender_id === currentUser.id ? 'own' : ''}`;
+            
+            const time = new Date(message.created_at).toLocaleTimeString('ko-KR', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            messageDiv.innerHTML = `
+                <div class="message-header">${message.sender_id === currentUser.id ? '나' : '상대방'}</div>
+                <div class="message-bubble">${message.content}</div>
+                <div class="message-time">${time}</div>
+            `;
+            
+            return messageDiv;
+        }
+
+        // 메시지 전송
+        async function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const content = messageInput.value.trim();
+            
+            if (!content || !currentRoom) return;
+            
+            const sendBtn = document.getElementById('sendBtn');
+            sendBtn.disabled = true;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/send_message`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        sender_id: currentUser.id,
+                        room_id: currentRoom.id,
+                        content: content
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (response.ok && result.success) {
+                    messageInput.value = '';
+                    // 메시지 새로고침으로 즉시 반영
+                    loadMessages();
+                } else {
+                    throw new Error(result.detail || '메시지 전송에 실패했습니다.');
+                }
+            } catch (error) {
+                console.error('메시지 전송 실패:', error);
+                alert('메시지 전송에 실패했습니다: ' + error.message);
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+
+        // 메시지 자동 새로고침 (폴링)
+        function startMessagePolling() {
+            if (messagePolling) {
+                clearInterval(messagePolling);
+            }
+            
+            messagePolling = setInterval(() => {
+                if (currentRoom) {
+                    loadMessages();
+                }
+            }, 3000); // 3초마다 새로고침
+        }
+
+        // 메시지 표시 유틸리티
+        function showMessage(elementId, message, type) {
+            const element = document.getElementById(elementId);
+            element.className = type === 'error' ? 'error-message' : 'success-message';
+            element.textContent = message;
+        }
+
+        // 모달 외부 클릭시 닫기
+        window.onclick = function(event) {
+            const createRoomModal = document.getElementById('createRoomModal');
+            const joinRoomModal = document.getElementById('joinRoomModal');
+            
+            if (event.target === createRoomModal) {
+                closeCreateRoomModal();
+            }
+            if (event.target === joinRoomModal) {
+                closeJoinRoomModal();
+            }
+        }
+    </script>
+</body>
+</html>

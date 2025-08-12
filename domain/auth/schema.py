@@ -1,11 +1,12 @@
 from typing import Optional
 from pydantic import BaseModel
 
-class UserRequest(BaseModel):
+class AccountRequest(BaseModel):
     name: str
+    email: str
     password: str
 
-class UserResponse(BaseModel):
+class AccountResponse(BaseModel):
     success: bool
     message: str
     token: Optional[str] = None
