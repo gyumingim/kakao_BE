@@ -1,8 +1,10 @@
-# 카카오 채팅 백엔드 - 최종 안정 버전
-# 모든 패키지가 wheel로 제공되는 버전만 사용
+# 카카오 채팅 백엔드 - PostgreSQL 호환성 수정
 
 fastapi==0.111.0
 uvicorn==0.30.1
 sqlalchemy==2.0.31
 alembic==1.13.2
+psycopg2-binary==2.9.9
+psycopg2==2.9.9
 pydantic==2.8.2
+python-jose==3.3.0
