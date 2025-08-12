@@ -4,8 +4,8 @@ from pydantic import BaseModel
 class CreateRoomRequest(BaseModel):
     name: str
     type: str
-    create_by: UUID  # 방 만든 사람의 account.id
+    create_by: str  # UUID를 문자열로 처리
 
 class JoinRoomRequest(BaseModel):
-    user_id: UUID
-    room_id: UUID
+    user_id: str  # UUID를 문자열로 처리
+    room_id: str  # UUID를 문자열로 처리
