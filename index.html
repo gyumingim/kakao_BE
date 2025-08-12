@@ -854,7 +854,7 @@
             });
             
             messageDiv.innerHTML = `
-                <div class="message-header">${message.sender_id === currentUser.id ? '나' : '상대방'}</div>
+                <div class="message-header">${message.sender_id === currentUser.id ? '나' : (message.sender_name || '상대방')}</div>
                 <div class="message-bubble">${message.content}</div>
                 <div class="message-time">${time}</div>
             `;

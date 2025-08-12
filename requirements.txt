@@ -1,0 +1,22 @@
+# 카카오 채팅 백엔드 프로젝트 의존성
+
+# 웹 프레임워크
+fastapi==0.104.1
+uvicorn==0.24.0
+
+# 데이터베이스 ORM 및 마이그레이션
+SQLAlchemy
+alembic
+psycopg2-binary==2.9.10
+
+# 데이터 검증
+pydantic==2.5.2
+pydantic-settings==2.1.0
+
+# 인증 및 보안
+python-jose[cryptography]==3.5.0
+
+# 기타 Python 표준 라이브러리 (별도 설치 불필요)
+# uuid (내장)
+# datetime (내장)
+# typing (내장)

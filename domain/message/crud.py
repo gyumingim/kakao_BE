@@ -13,16 +13,23 @@ def get_messages(db: Session):
     return db.query(Message).all()
 
 def get_messages_by_room(db: Session, room_id: str):
-    messages = db.query(Message).filter(Message.room_id == room_id).order_by(Message.create_at.asc()).all()
+    # Join을 사용하여 메시지와 함께 sender 정보도 가져오기
+    from domain.auth.model import Account
+    
+    messages = db.query(Message, Account).join(
+        Account, Message.sender_id == Account.id
+    ).filter(Message.room_id == room_id).order_by(Message.create_at.asc()).all()
+    
     return [
         {
             "message_id": str(msg.id),
             "content": msg.content,
             "sender_id": str(msg.sender_id),
+            "sender_name": account.name,  # 실제 사용자 이름 추가
             "room_id": str(msg.room_id),
             "created_at": msg.create_at.isoformat()
         }
-        for msg in messages
+        for msg, account in messages
     ]
 
 def create_message(db: Session, message: MessageRequest):

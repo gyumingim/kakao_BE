@@ -28,6 +28,7 @@ def send_message(db: Session, request):
         "message_id": str(new_message.id),
         "content": new_message.content,
         "sender_id": str(new_message.sender_id),
+        "sender_name": sender.name,  # 실제 사용자 이름 추가
         "room_id": str(new_message.room_id),
         "created_at": new_message.create_at.isoformat()
     }
