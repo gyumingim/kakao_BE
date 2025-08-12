@@ -24,36 +24,21 @@ app = FastAPI()
 # Base.metadata.drop_all(bind=engine)
 Base.metadata.create_all(bind=engine)
 
-# CORS 설정 강화
+# CORS 전체 허용
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://localhost:5500", 
-        "http://127.0.0.1:5500",
-        "https://kakao-be.onrender.com",
-        "*"  # 모든 origin 허용
-    ],
-    allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=[
-        "Accept",
-        "Accept-Language", 
-        "Content-Language",
-        "Content-Type",
-        "Authorization",
-        "X-Requested-With"
-    ],
-    expose_headers=["*"]
+    allow_origins=["*"],
+    allow_credentials=False,  # credentials와 wildcard origin은 함께 사용 불가
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # OPTIONS 요청 핸들링 (Preflight 요청)
 @app.options("/{full_path:path}")
 async def options_handler(full_path: str, response: Response):
     response.headers["Access-Control-Allow-Origin"] = "*"
-    response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
-    response.headers["Access-Control-Allow-Headers"] = "Accept, Accept-Language, Content-Language, Content-Type, Authorization, X-Requested-With"
-    response.headers["Access-Control-Max-Age"] = "86400"
+    response.headers["Access-Control-Allow-Methods"] = "*"
+    response.headers["Access-Control-Allow-Headers"] = "*"
     return {}
 
 # 서버 상태 확인 엔드포인트
